@@ -1,0 +1,149 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "Elastic Modulus Estimate from Synthetic Stress-Strain Data"
+            :authors "Tome Materials Group"
+            :abstract "A materials engineering example that estimates an elastic modulus from synthetic tensile-test data using a linear fit in a Tome page."
+            :keywords "materials science, stress strain, elastic modulus, common lisp"
+            :language :en
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 11
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# Elastic Modulus Estimate from Synthetic Stress-Strain Data
+
+This Tome page is a materials science example. It estimates the initial elastic modulus from a small synthetic tensile-test table and keeps the calculation beside the report text."
+          :tags ("title" "materials")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Data"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "Stress is reported in megapascals and strain is unitless. The first four points are treated as the elastic region for this illustrative calculation."
+          :tags ("methods")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *stress-strain*
+  '((0.0000 0.0)
+    (0.0005 102.0)
+    (0.0010 205.0)
+    (0.0015 309.0)
+    (0.0020 410.0)
+    (0.0030 510.0)
+    (0.0040 570.0)))
+
+(flet ((elastic-region (samples)
+         (loop for sample in samples
+               when (<= (first sample) 0.0015)
+                 collect sample)))
+  (length (elastic-region *stress-strain*)))"
+          :tags ("code" "linear-fit")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :plot
+          :language "common-lisp"
+          :content "title: stress-strain response
+0.0000,0.0
+0.0005,102.0
+0.0010,205.0
+0.0015,309.0
+0.0020,410.0
+0.0030,510.0
+0.0040,570.0"
+          :tags ("figure" "stress-strain")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :section
+          :language "common-lisp"
+          :content "Elastic Modulus"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :code
+          :language "common-lisp"
+          :content "(flet ((elastic-region (samples)
+         (loop for sample in samples
+               when (<= (first sample) 0.0015)
+                 collect sample))
+       (slope-through-origin (points)
+         (/ (loop for point in points sum (* (first point) (second point)))
+            (loop for point in points sum (* (first point) (first point))))))
+  (let* ((elastic-points (elastic-region *stress-strain*))
+         (elastic-modulus-mpa (slope-through-origin elastic-points)))
+    (list :elastic-modulus-gpa
+          (/ (round (/ elastic-modulus-mpa 100.0)) 10.0)
+          :points-used
+          (length elastic-points))))"
+          :tags ("code" "results")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :markdown
+          :language "common-lisp"
+          :content "The estimated modulus is consistent with a stiff metallic material in this synthetic example. A full analysis would include strain-rate metadata, specimen geometry, extensometer calibration, and replicate tests."
+          :tags ("discussion")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :raw
+          :language "common-lisp"
+          :content "Lab note:
+Mark the elastic region explicitly before publication and include the original machine export as an uploaded file."
+          :tags ("appendix" "raw")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :bibliography
+          :language "common-lisp"
+          :content "- ASTM E8/E8M. Standard Test Methods for Tension Testing of Metallic Materials.
+- Callister, W. D.; Rethwisch, D. G. Materials Science and Engineering: An Introduction. Wiley, 2018."
+          :tags ("references")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))

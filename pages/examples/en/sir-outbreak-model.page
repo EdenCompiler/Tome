@@ -1,0 +1,172 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "A Discrete SIR Outbreak Model in Common Lisp"
+            :authors "Tome Example Laboratory"
+            :abstract "A public health modeling example that simulates a small susceptible-infected-recovered outbreak with plain Common Lisp and stores the narrative, parameters, plot, and reproducibility notes in one Tome page."
+            :keywords "epidemiology, sir model, simulation, common lisp"
+            :language :en
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 11
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# A Discrete SIR Outbreak Model in Common Lisp
+
+This example demonstrates a compact epidemiology paper. The model is intentionally simple: it uses daily steps and a closed population so the code remains readable inside the paper."
+          :tags ("title" "epidemiology")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Model"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "The SIR model divides the population into susceptible, infected, and recovered groups. At each step, infections grow with contact between susceptible and infected people, while recoveries move people out of the infected group."
+          :tags ("background")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *sir-population* 1000.0)
+(defparameter *sir-beta* 0.32)
+(defparameter *sir-gamma* 0.11)
+
+(labels ((sir-next-day (state)
+           (let* ((day (first state))
+                  (susceptible (second state))
+                  (infected (third state))
+                  (recovered (fourth state))
+                  (new-infections (/ (* *sir-beta* susceptible infected)
+                                     *sir-population*))
+                  (new-recoveries (* *sir-gamma* infected)))
+             (list (1+ day)
+                   (- susceptible new-infections)
+                   (+ infected new-infections (- new-recoveries))
+                   (+ recovered new-recoveries))))
+         (sir-series (days)
+           (let ((states (list (list 0 990.0 10.0 0.0))))
+             (dotimes (index days)
+               (push (sir-next-day (first states)) states))
+             (reverse states))))
+  (length (sir-series 30)))"
+          :tags ("code" "model")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :section
+          :language "common-lisp"
+          :content "Results"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :code
+          :language "common-lisp"
+          :content "(labels ((sir-next-day (state)
+           (let* ((day (first state))
+                  (susceptible (second state))
+                  (infected (third state))
+                  (recovered (fourth state))
+                  (new-infections (/ (* *sir-beta* susceptible infected)
+                                     *sir-population*))
+                  (new-recoveries (* *sir-gamma* infected)))
+             (list (1+ day)
+                   (- susceptible new-infections)
+                   (+ infected new-infections (- new-recoveries))
+                   (+ recovered new-recoveries))))
+         (sir-series (days)
+           (let ((states (list (list 0 990.0 10.0 0.0))))
+             (dotimes (index days)
+               (push (sir-next-day (first states)) states))
+             (reverse states)))
+         (peak-infection (states)
+           (let ((best (first states)))
+             (dolist (state (rest states) best)
+               (when (> (third state) (third best))
+                 (setf best state))))))
+  (let* ((results (sir-series 30))
+         (peak (peak-infection results))
+         (final (first (last results))))
+    (list :peak-day (first peak)
+          :peak-infected (round (third peak))
+          :final-recovered (round (fourth final)))))"
+          :tags ("code" "results")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :plot
+          :language "common-lisp"
+          :content "title: infected population by day
+0,10
+5,27
+10,69
+15,153
+20,276
+25,378
+30,394"
+          :tags ("figure" "infected")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :markdown
+          :language "common-lisp"
+          :content "The example produces a single peak in active infections. A real paper would discuss parameter estimation, reporting delays, confidence intervals, and model validation against observed cases."
+          :tags ("discussion")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :raw
+          :language "common-lisp"
+          :content "Sensitivity notes:
+Run the page with beta values between 0.20 and 0.45 to show how peak timing and peak height change."
+          :tags ("appendix" "raw")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :bibliography
+          :language "common-lisp"
+          :content "- Kermack, W. O.; McKendrick, A. G. A contribution to the mathematical theory of epidemics. Proceedings of the Royal Society A, 1927.
+- Hethcote, H. W. The mathematics of infectious diseases. SIAM Review, 2000."
+          :tags ("references")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))

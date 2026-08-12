@@ -1,0 +1,153 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "Urban Heat Island Analysis with Synthetic Data"
+            :authors "Tome Example Laboratory"
+            :abstract "An English example paper that uses synthetic temperature observations to demonstrate a Tome page with prose, runnable Common Lisp code, a plot, raw notes, tags, and references."
+            :keywords "urban heat island, urban climate, synthetic data, common lisp"
+            :language :en
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 12
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# Urban Heat Island Analysis with Synthetic Data
+
+This page shows how Tome can be used to write an English scientific paper while keeping the executable analysis in Common Lisp."
+          :tags ("title" "climate")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Objective"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "The objective is to estimate the mean temperature difference between urban locations with different surface cover. The observations are fictional and serve as a template for reproducible environmental reports."
+          :tags ("introduction")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :section
+          :language "common-lisp"
+          :content "Method"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *station-samples*
+  '((:downtown 31.4 32.1 33.0 32.5)
+    (:avenue 30.8 31.2 31.7 31.5)
+    (:schoolyard 29.6 30.0 30.4 30.1)
+    (:park 28.2 28.6 28.9 28.7)))
+
+(labels ((average (numbers)
+           (/ (reduce #'+ numbers) (length numbers)))
+         (station-average (row)
+           (list (first row)
+                 (average (rest row)))))
+  (mapcar #'station-average *station-samples*))"
+          :tags ("code" "temperature")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :plot
+          :language "common-lisp"
+          :content "title: average temperature by station type
+1,32.25
+2,31.30
+3,30.025
+4,28.60"
+          :tags ("figure" "result")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :section
+          :language "common-lisp"
+          :content "Results"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :code
+          :language "common-lisp"
+          :content "(labels ((average (numbers)
+           (/ (reduce #'+ numbers) (length numbers)))
+         (station-average (row)
+           (list (first row)
+                 (average (rest row)))))
+  (let* ((station-averages (mapcar #'station-average *station-samples*))
+         (urban (second (assoc :downtown station-averages)))
+         (park (second (assoc :park station-averages)))
+         (difference (- urban park)))
+    (list :downtown-average urban
+          :park-average park
+          :difference difference)))"
+          :tags ("code" "result")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :markdown
+          :language "common-lisp"
+          :content "The synthetic difference between downtown and park stations shows the expected heat island pattern. In a real study, this page could include sensor metadata, a station map, and a fuller statistical model."
+          :tags ("discussion")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :raw
+          :language "common-lisp"
+          :content "Raw note:
+This cell stores notes that should appear as plain text in exports. It can hold field instructions, collection checklists, or editorial notes."
+          :tags ("appendix" "raw")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 11
+          :type :bibliography
+          :language "common-lisp"
+          :content "- Oke, T. R. Boundary Layer Climates. Routledge, 1987.
+- Stewart, I. D.; Oke, T. R. Local climate zones for urban temperature studies. Bulletin of the American Meteorological Society, 2012."
+          :tags ("references")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))

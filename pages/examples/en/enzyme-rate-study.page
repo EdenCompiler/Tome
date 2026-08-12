@@ -1,0 +1,158 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "Lineweaver-Burk Estimate of a Synthetic Enzyme Rate"
+            :authors "Tome Example Laboratory"
+            :abstract "A reproducible notebook-paper example that fits a Michaelis-Menten curve from synthetic enzyme observations using only Common Lisp code cells."
+            :keywords "enzyme kinetics, michaelis menten, lineweaver burk, common lisp"
+            :language :en
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 13
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# Lineweaver-Burk Estimate of a Synthetic Enzyme Rate
+
+This page demonstrates a biology-style paper in Tome. The data are synthetic substrate concentrations and reaction rates. The goal is to show how a notebook can carry method text, executable fitting code, and exported paper drafts."
+          :tags ("title" "biology")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Experimental Design"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "The hypothetical assay measures the initial velocity for increasing substrate concentrations. A Lineweaver-Burk transform is used here because it is compact enough for a readable example, even though modern nonlinear fitting is usually preferred."
+          :tags ("methods")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *enzyme-data*
+  '((0.5 0.22)
+    (1.0 0.39)
+    (2.0 0.63)
+    (4.0 0.86)
+    (8.0 1.03)
+    (12.0 1.10)))
+
+(length *enzyme-data*)"
+          :tags ("code" "fit")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :plot
+          :language "common-lisp"
+          :content "title: substrate concentration versus initial velocity
+0.5,0.22
+1.0,0.39
+2.0,0.63
+4.0,0.86
+8.0,1.03
+12.0,1.10"
+          :tags ("figure" "kinetics")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :section
+          :language "common-lisp"
+          :content "Parameter Estimate"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :code
+          :language "common-lisp"
+          :content "(flet ((reciprocal-points (data)
+         (mapcar (lambda (point)
+                   (list (/ 1.0 (first point))
+                         (/ 1.0 (second point))))
+                 data))
+       (linear-fit (points)
+         (let* ((n (length points))
+                (sum-x (loop for point in points sum (first point)))
+                (sum-y (loop for point in points sum (second point)))
+                (sum-xx (loop for point in points
+                              sum (* (first point) (first point))))
+                (sum-xy (loop for point in points
+                              sum (* (first point) (second point))))
+                (slope (/ (- (* n sum-xy) (* sum-x sum-y))
+                          (- (* n sum-xx) (* sum-x sum-x))))
+                (intercept (/ (- sum-y (* slope sum-x)) n)))
+           (list :slope slope :intercept intercept)))
+       (rounded (value scale)
+         (/ (round (* value scale)) scale)))
+  (let* ((fit (linear-fit (reciprocal-points *enzyme-data*)))
+         (slope (getf fit :slope))
+         (intercept (getf fit :intercept))
+         (vmax (/ 1.0 intercept))
+         (km (* slope vmax)))
+    (list :vmax (rounded vmax 100.0)
+          :km (rounded km 100.0))))"
+          :tags ("results" "code")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :markdown
+          :language "common-lisp"
+          :content "The estimated values are close to the synthetic generation parameters. Because the page is executable, the reader can change the observations and rerun the calculation without leaving the paper."
+          :tags ("discussion")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :raw
+          :language "common-lisp"
+          :content "Reviewer checklist:
+- Replace synthetic data with replicate assays.
+- Add measurement units to the raw data table.
+- Compare the linearized estimate with a nonlinear fit."
+          :tags ("review" "appendix")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :bibliography
+          :language "common-lisp"
+          :content "- Michaelis, L.; Menten, M. L. Die Kinetik der Invertinwirkung. Biochemische Zeitschrift, 1913.
+- Lineweaver, H.; Burk, D. The determination of enzyme dissociation constants. Journal of the American Chemical Society, 1934."
+          :tags ("references")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))

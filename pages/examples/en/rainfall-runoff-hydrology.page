@@ -1,0 +1,155 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "Rainfall-Runoff Response in a Synthetic Catchment"
+            :authors "Tome Earth Systems Group"
+            :abstract "A hydrology example that computes runoff ratios from synthetic storm events and presents the analysis as an executable Tome page."
+            :keywords "hydrology, rainfall runoff, catchment, common lisp"
+            :language :en
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 11
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# Rainfall-Runoff Response in a Synthetic Catchment
+
+This example represents an earth science workflow. Storm totals and runoff depths are synthetic, but the page structure mirrors a short methods-and-results note."
+          :tags ("title" "hydrology")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Storm Events"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "The runoff ratio is runoff depth divided by rainfall depth. It is a compact indicator of catchment wetness, infiltration capacity, and drainage response."
+          :tags ("background")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *storm-events*
+  '((1 12.0 1.4)
+    (2 21.0 4.8)
+    (3 33.0 10.2)
+    (4 18.0 3.6)
+    (5 46.0 18.9)
+    (6 27.0 7.1)))
+
+(flet ((runoff-ratio (event)
+         (let ((rainfall (second event))
+               (runoff (third event)))
+           (list (first event)
+                 rainfall
+                 runoff
+                 (/ runoff rainfall)))))
+  (mapcar #'runoff-ratio *storm-events*))"
+          :tags ("code" "events")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :plot
+          :language "common-lisp"
+          :content "title: rainfall depth versus runoff depth
+12.0,1.4
+21.0,4.8
+33.0,10.2
+18.0,3.6
+46.0,18.9
+27.0,7.1"
+          :tags ("figure" "storm-events")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :section
+          :language "common-lisp"
+          :content "Summary Metrics"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :code
+          :language "common-lisp"
+          :content "(flet ((runoff-ratio (event)
+         (let ((rainfall (second event))
+               (runoff (third event)))
+           (list (first event)
+                 rainfall
+                 runoff
+                 (/ runoff rainfall))))
+       (average (numbers)
+         (/ (reduce #'+ numbers) (length numbers))))
+  (let* ((runoff-ratios (mapcar #'runoff-ratio *storm-events*))
+         (ratios (mapcar #'fourth runoff-ratios)))
+    (list :mean-runoff-ratio
+          (/ (round (* (average ratios) 100.0)) 100.0)
+          :maximum-runoff-ratio
+          (/ (round (* (reduce #'max ratios) 100.0)) 100.0))))"
+          :tags ("code" "results")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :markdown
+          :language "common-lisp"
+          :content "The largest events have higher runoff ratios in this synthetic catchment. In field use, antecedent moisture and land cover would be included as explanatory variables."
+          :tags ("discussion")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :raw
+          :language "common-lisp"
+          :content "Field data checklist:
+- Rain gauge calibration
+- Stream rating curve version
+- Event separation method
+- Missing data flags"
+          :tags ("appendix" "raw")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :bibliography
+          :language "common-lisp"
+          :content "- Dunne, T.; Leopold, L. B. Water in Environmental Planning. Freeman, 1978.
+- Beven, K. Rainfall-Runoff Modelling: The Primer. Wiley, 2012."
+          :tags ("references")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))

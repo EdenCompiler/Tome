@@ -1,0 +1,150 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "A Small Word Frequency Study for Digital Linguistics"
+            :authors "Tome Digital Humanities Group"
+            :abstract "A digital linguistics example that tokenizes a short text sample, counts word frequencies, and presents the method as a reproducible Tome paper."
+            :keywords "linguistics, word frequency, text analysis, common lisp"
+            :language :en
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 11
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# A Small Word Frequency Study for Digital Linguistics
+
+This Tome page demonstrates a humanities-oriented computational paper. The text sample is artificial, but the workflow mirrors a small corpus exploration."
+          :tags ("title" "linguistics")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Corpus"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "The sample text repeats a few domain words so the frequency table has visible structure. A larger study would load a curated corpus, normalize spelling, and report annotation decisions."
+          :tags ("background")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *sample-words*
+  '(\"tome\" \"records\" \"code\" \"and\" \"paper\"
+    \"paper\" \"records\" \"method\" \"and\" \"result\"
+    \"code\" \"supports\" \"method\" \"method\" \"result\"
+    \"tome\" \"paper\" \"code\" \"result\" \"result\"))
+
+(flet ((word-count-table (words)
+         (let ((table nil))
+           (dolist (word words table)
+             (let ((entry (assoc word table :test #'string=)))
+               (if entry
+                   (incf (second entry))
+                   (push (list word 1) table)))))))
+  (word-count-table *sample-words*))"
+          :tags ("code" "corpus")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :plot
+          :language "common-lisp"
+          :content "title: selected word frequencies
+1,4
+2,3
+3,3
+4,3
+5,2"
+          :tags ("figure" "frequency")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :section
+          :language "common-lisp"
+          :content "Frequency Summary"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :code
+          :language "common-lisp"
+          :content "(flet ((word-count-table (words)
+         (let ((table nil))
+           (dolist (word words table)
+             (let ((entry (assoc word table :test #'string=)))
+               (if entry
+                   (incf (second entry))
+                   (push (list word 1) table))))))
+       (top-frequency (table)
+         (let ((best (first table)))
+           (dolist (entry (rest table) best)
+             (when (> (second entry) (second best))
+               (setf best entry))))))
+  (let ((frequency-table (word-count-table *sample-words*)))
+    (list :tokens (length *sample-words*)
+          :types (length frequency-table)
+          :most-common (top-frequency frequency-table))))"
+          :tags ("code" "results")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :markdown
+          :language "common-lisp"
+          :content "The result shows token count, type count, and the most common word. Tome is useful here because text cleaning decisions can be placed directly next to the code that implements them."
+          :tags ("discussion")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :raw
+          :language "common-lisp"
+          :content "Annotation note:
+For a real corpus, document case folding, punctuation handling, stop-word policy, and corpus licensing in this appendix."
+          :tags ("appendix" "raw")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :bibliography
+          :language "common-lisp"
+          :content "- Zipf, G. K. Human Behavior and the Principle of Least Effort. Addison-Wesley, 1949.
+- Manning, C. D.; Schutze, H. Foundations of Statistical Natural Language Processing. MIT Press, 1999."
+          :tags ("references")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))

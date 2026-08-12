@@ -1,0 +1,155 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "Estimating Exoplanet Radius from a Synthetic Transit"
+            :authors "Tome Example Observatory"
+            :abstract "An astronomy example page that estimates a planet-to-star radius ratio from synthetic transit photometry and demonstrates plots, code cells, and exportable paper text."
+            :keywords "astronomy, exoplanet, transit photometry, common lisp"
+            :language :en
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 11
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# Estimating Exoplanet Radius from a Synthetic Transit
+
+Transit photometry detects a planet when the observed stellar flux drops as the planet crosses the star. This Tome example uses synthetic flux samples and a very simple box-depth estimate."
+          :tags ("title" "astronomy")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Observations"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "Flux is normalized to one outside the transit. A transit depth of d gives an approximate radius ratio of sqrt(d), assuming a small dark planet and ignoring limb darkening."
+          :tags ("background")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *transit-flux*
+  '((-4 1.000)
+    (-3 0.999)
+    (-2 0.987)
+    (-1 0.982)
+    (0 0.981)
+    (1 0.983)
+    (2 0.988)
+    (3 0.999)
+    (4 1.000)))
+
+(flet ((average (numbers)
+         (/ (reduce #'+ numbers) (length numbers)))
+       (in-transit-fluxes (samples)
+         (loop for sample in samples
+               when (<= (abs (first sample)) 1)
+                 collect (second sample))))
+  (average (in-transit-fluxes *transit-flux*)))"
+          :tags ("code" "photometry")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :plot
+          :language "common-lisp"
+          :content "title: normalized flux around transit center
+-4,1.000
+-3,0.999
+-2,0.987
+-1,0.982
+0,0.981
+1,0.983
+2,0.988
+3,0.999
+4,1.000"
+          :tags ("figure" "transit")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :section
+          :language "common-lisp"
+          :content "Radius Estimate"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :code
+          :language "common-lisp"
+          :content "(flet ((average (numbers)
+         (/ (reduce #'+ numbers) (length numbers)))
+       (in-transit-fluxes (samples)
+         (loop for sample in samples
+               when (<= (abs (first sample)) 1)
+                 collect (second sample))))
+  (let* ((baseline-flux 1.0)
+         (mean-transit-flux
+           (average (in-transit-fluxes *transit-flux*)))
+         (depth (- baseline-flux mean-transit-flux))
+         (radius-ratio (sqrt depth)))
+    (list :depth (/ (round (* depth 10000.0)) 10000.0)
+          :radius-ratio (/ (round (* radius-ratio 1000.0)) 1000.0))))"
+          :tags ("code" "results")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :markdown
+          :language "common-lisp"
+          :content "The radius estimate is only a first-pass approximation. Real transit papers model limb darkening, orbital geometry, stellar variability, cadence, and instrumental noise."
+          :tags ("discussion")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :raw
+          :language "common-lisp"
+          :content "Observation log placeholder:
+Replace the synthetic light curve with calibrated photometry and include telescope, filter, exposure time, and reduction pipeline metadata."
+          :tags ("appendix" "raw")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :bibliography
+          :language "common-lisp"
+          :content "- Charbonneau, D. et al. Detection of planetary transits across a Sun-like star. The Astrophysical Journal Letters, 2000.
+- Winn, J. N. Exoplanet transits and occultations. Exoplanets, University of Arizona Press, 2010."
+          :tags ("references")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))

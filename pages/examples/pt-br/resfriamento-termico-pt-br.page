@@ -1,0 +1,154 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "Estimativa de Resfriamento Termico com Dados Sinteticos"
+            :authors "Laboratorio de Exemplos Tome"
+            :abstract "Um artigo-exemplo em portugues brasileiro que estima uma constante de resfriamento usando dados sinteticos, codigo Common Lisp, grafico, notas raw e referencias."
+            :keywords "resfriamento, dados sinteticos, common lisp, artigo reproduzivel"
+            :language :pt-br
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 11
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# Estimativa de Resfriamento Termico com Dados Sinteticos
+
+Esta pagina demonstra como escrever um artigo cientifico curto no Tome. Os dados sao sinteticos e servem para mostrar o fluxo de texto, codigo executavel e figura no mesmo arquivo `.page`."
+          :tags ("titulo" "fisica")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Metodo"
+          :tags ("artigo")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "A diferenca entre a temperatura do objeto e a temperatura ambiente decai de forma aproximadamente exponencial. A estimativa abaixo usa uma regressao linear sobre a razao logaritmica de temperatura."
+          :tags ("metodo")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *ambient-temperature* 21.0)
+(defparameter *thermal-samples*
+  '((0 96.0)
+    (1 78.2)
+    (2 64.6)
+    (3 54.1)
+    (4 46.2)
+    (5 40.1)
+    (6 35.5)))
+
+(length *thermal-samples*)"
+          :tags ("codigo" "dados")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :plot
+          :language "common-lisp"
+          :content "title: curva de resfriamento sintetica
+0,96.0
+1,78.2
+2,64.6
+3,54.1
+4,46.2
+5,40.1
+6,35.5"
+          :tags ("grafico" "temperatura")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :section
+          :language "common-lisp"
+          :content "Resultados"
+          :tags ("artigo")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :code
+          :language "common-lisp"
+          :content "(labels ((log-ratio (sample)
+           (let ((time (first sample))
+                 (temperature (second sample)))
+             (list time
+                   (log (/ (- temperature *ambient-temperature*)
+                           (- 96.0 *ambient-temperature*))))))
+         (linear-slope (points)
+           (let* ((n (length points))
+                  (sum-x (loop for point in points sum (first point)))
+                  (sum-y (loop for point in points sum (second point)))
+                  (sum-xx (loop for point in points
+                                sum (* (first point) (first point))))
+                  (sum-xy (loop for point in points
+                                sum (* (first point) (second point)))))
+             (/ (- (* n sum-xy) (* sum-x sum-y))
+                (- (* n sum-xx) (* sum-x sum-x))))))
+  (let* ((log-points (mapcar #'log-ratio *thermal-samples*))
+         (cooling-rate (- (linear-slope log-points)))
+         (half-life (/ (log 2) cooling-rate)))
+    (list :taxa-por-minuto (/ (round (* cooling-rate 1000.0)) 1000.0)
+          :meia-vida-minutos (/ (round (* half-life 10.0)) 10.0))))"
+          :tags ("codigo" "resultado")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :markdown
+          :language "common-lisp"
+          :content "A taxa estimada resume a curva de resfriamento em um unico parametro. Em um experimento real, seria necessario incluir incerteza dos sensores, calibracao e repeticoes."
+          :tags ("discussao")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :raw
+          :language "common-lisp"
+          :content "Nota raw:
+Substitua os dados sinteticos por leituras reais antes de usar este arquivo como modelo de artigo experimental."
+          :tags ("apendice" "raw")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :bibliography
+          :language "common-lisp"
+          :content "- Newton, I. A scale of the degrees of heat. Philosophical Transactions, 1701.
+- Incropera, F. P. Fundamentals of Heat and Mass Transfer. Wiley, 2007."
+          :tags ("referencias")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))

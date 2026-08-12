@@ -1,0 +1,166 @@
+(:page
+ :format-version 4
+ :application (:name "Tome" :implementation "SBCL")
+ :metadata (:title "Estimating a Cooling Constant from Synthetic Sensor Data"
+            :authors "Tome Example Laboratory"
+            :abstract "A compact example paper that estimates a Newton cooling constant from synthetic temperature samples. It demonstrates markdown prose, section cells, Common Lisp computation, plots, raw appendix notes, tags, and bibliography cells."
+            :keywords "thermal model, synthetic data, common lisp, reproducible paper"
+            :language :en
+            :created-at "2026-05-25T00:00:00Z"
+            :updated-at "2026-05-25T00:00:00Z")
+ :execution (:package "TOME-USER" :language "common-lisp")
+ :execution-count 0
+ :next-cell-id 12
+ :cells ((:id 1
+          :type :markdown
+          :language "common-lisp"
+          :content "# Estimating a Cooling Constant from Synthetic Sensor Data
+
+This example is a small scientific paper written as a Tome page. The measurements are synthetic and are intended to show the paper-and-program workflow rather than report a real experiment."
+          :tags ("title" "overview")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 2
+          :type :section
+          :language "common-lisp"
+          :content "Introduction"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 3
+          :type :markdown
+          :language "common-lisp"
+          :content "Newton cooling predicts that the difference between an object and its environment decays approximately exponentially. Tome can keep the narrative, the model code, and the generated figures in the same versioned page file."
+          :tags ("background")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 4
+          :type :section
+          :language "common-lisp"
+          :content "Methods"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 5
+          :type :code
+          :language "common-lisp"
+          :content "(defparameter *ambient-temperature* 21.0)
+(defparameter *thermal-samples*
+  '((0 96.0)
+    (1 78.2)
+    (2 64.6)
+    (3 54.1)
+    (4 46.2)
+    (5 40.1)
+    (6 35.5)))
+
+(length *thermal-samples*)"
+          :tags ("methods" "code" "model")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 6
+          :type :plot
+          :language "common-lisp"
+          :content "title: synthetic cooling curve
+0,96.0
+1,78.2
+2,64.6
+3,54.1
+4,46.2
+5,40.1
+6,35.5"
+          :tags ("figure" "temperature")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 7
+          :type :section
+          :language "common-lisp"
+          :content "Results"
+          :tags ("paper")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 8
+          :type :code
+          :language "common-lisp"
+          :content "(flet ((log-ratio (sample)
+         (let ((time (first sample))
+               (temperature (second sample)))
+           (list time
+                 (log (/ (- temperature *ambient-temperature*)
+                         (- 96.0 *ambient-temperature*))))))
+       (linear-slope (points)
+         (let* ((n (length points))
+                (sum-x (loop for point in points sum (first point)))
+                (sum-y (loop for point in points sum (second point)))
+                (sum-xx (loop for point in points
+                              sum (* (first point) (first point))))
+                (sum-xy (loop for point in points
+                              sum (* (first point) (second point)))))
+           (/ (- (* n sum-xy) (* sum-x sum-y))
+              (- (* n sum-xx) (* sum-x sum-x))))))
+  (let* ((log-points (mapcar #'log-ratio *thermal-samples*))
+         (cooling-rate (- (linear-slope log-points)))
+         (cooling-half-life (/ (log 2) cooling-rate)))
+    (list :cooling-rate-per-minute
+          (/ (round (* cooling-rate 1000.0)) 1000.0)
+          :half-life-minutes
+          (/ (round (* cooling-half-life 10.0)) 10.0))))"
+          :tags ("results" "code")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 9
+          :type :markdown
+          :language "common-lisp"
+          :content "The estimated rate summarizes the whole cooling curve as one parameter. In a real experiment this section would also report sensor uncertainty, calibration procedure, and repeated trials."
+          :tags ("discussion")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 10
+          :type :raw
+          :language "common-lisp"
+          :content "Appendix note:
+The dataset is synthetic. It should be replaced by raw sensor exports before using this page as a real paper template."
+          :tags ("appendix" "raw")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)
+         (:id 11
+          :type :bibliography
+          :language "common-lisp"
+          :content "- Newton, I. A scale of the degrees of heat. Philosophical Transactions, 1701.
+- Incropera, F. P. Fundamentals of Heat and Mass Transfer. Wiley, 2007."
+          :tags ("references")
+          :output ""
+          :error nil
+          :status :idle
+          :execution-count nil
+          :output-hidden-p nil)))
